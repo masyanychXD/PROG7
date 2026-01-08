@@ -1,0 +1,48 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Голосование: {{ question.question_text }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">{{ question.question_text }}</h2>
+            </div>
+            <div class="card-body">
+                {% if error_message %}
+                    <div class="alert alert-danger">
+                        {{ error_message }}
+                    </div>
+                {% endif %}
+                
+                <form action="{% url 'polls:vote' question.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="list-group">
+                        {% for choice in question.choice_set.all %}
+                            <label class="list-group-item">
+                                <input class="form-check-input me-2" 
+                                       type="radio" 
+                                       name="choice" 
+                                       id="choice{{ forloop.counter }}" 
+                                       value="{{ choice.id }}">
+                                {{ choice.choice_text }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary btn-lg">Голосовать</button>
+                        <a href="{% url 'polls:results' question.id %}" class="btn btn-outline-secondary">
+                            Посмотреть результаты
+                        </a>
+                        <a href="{% url 'polls:index' %}" class="btn btn-outline-secondary">
+                            Назад к списку
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

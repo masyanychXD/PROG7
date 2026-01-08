@@ -1,0 +1,78 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Мои опросы</h1>
+            <a href="{% url 'polls:create_poll' %}" class="btn btn-success">
+                Создать новый опрос
+            </a>
+        </div>
+        
+        {% if polls %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Вопрос</th>
+                            <th>Дата создания</th>
+                            <th>Дата публикации</th>
+                            <th>Количество вариантов</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for poll in polls %}
+                            <tr>
+                                <td>
+                                    <strong>{{ poll.question_text }}</strong>
+                                    {% if not poll.pub_date or poll.pub_date > now %}
+                                        <span class="badge bg-warning">Не опубликован</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ poll.created_at|date:"d.m.Y H:i" }}</td>
+                                <td>
+                                    {% if poll.pub_date %}
+                                        {{ poll.pub_date|date:"d.m.Y H:i" }}
+                                    {% else %}
+                                        <span class="text-muted">Не указана</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ poll.choice_set.count }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'polls:detail' poll.id %}" 
+                                           class="btn btn-outline-primary">
+                                            Просмотр
+                                        </a>
+                                        <a href="{% url 'polls:results' poll.id %}" 
+                                           class="btn btn-outline-info">
+                                            Результаты
+                                        </a>
+                                        <a href="{% url 'admin:polls_question_change' poll.id %}" 
+                                           class="btn btn-outline-secondary"
+                                           target="_blank">
+                                            Редактировать
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <h4>У вас пока нет созданных опросов</h4>
+                <p>Создайте свой первый опрос, чтобы начать собирать мнения пользователей.</p>
+                <a href="{% url 'polls:create_poll' %}" class="btn btn-primary">
+                    Создать первый опрос
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

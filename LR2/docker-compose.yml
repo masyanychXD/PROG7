@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  currency-rates:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: gunicorn -w 4 -b 0.0.0.0:5000 currency_rates.app:app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/rates/USD/EUR"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  conversion:
+    build: .
+    ports:
+      - "5001:5001"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - RATES_SERVICE_URL=http://currency-rates:5000
+    command: gunicorn -w 4 -b 0.0.0.0:5001 conversion.app:app
+    depends_on:
+      - currency-rates
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/api/convert?from=USD&to=EUR&amount=100"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  analytics:
+    build: .
+    ports:
+      - "5002:5002"
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: gunicorn -w 4 -b 0.0.0.0:5002 analytics.app:app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/api/analytics/stats?base=USD&target=EUR"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  default:
+    name: currency-network

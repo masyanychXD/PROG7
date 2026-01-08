@@ -1,0 +1,94 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">Создание нового опроса</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" id="poll-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="{{ question_form.question_text.id_for_label }}">
+                            {{ question_form.question_text.label }}
+                        </label>
+                        {{ question_form.question_text }}
+                        {% if question_form.question_text.errors %}
+                            <div class="text-danger">
+                                {{ question_form.question_text.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ question_form.pub_date.id_for_label }}">
+                            {{ question_form.pub_date.label }}
+                        </label>
+                        {{ question_form.pub_date }}
+                        {% if question_form.pub_date.errors %}
+                            <div class="text-danger">
+                                {{ question_form.pub_date.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <h4>Варианты ответов</h4>
+                    <div id="choice-forms">
+                        {{ choice_formset.management_form }}
+                        
+                        <div id="choice-form-container">
+                            {% for form in choice_formset %}
+                                <div class="choice-form-item form-group" data-index="{{ forloop.counter0 }}">
+                                    <div class="input-group">
+                                        {{ form.choice_text }}
+                                        <button type="button" class="btn btn-danger remove-choice" 
+                                                {% if forloop.counter0 < 2 %}disabled{% endif %}>
+                                            Удалить
+                                        </button>
+                                    </div>
+                                    {% if form.choice_text.errors %}
+                                        <div class="text-danger">
+                                            {{ form.choice_text.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <button type="button" id="add-choice" class="btn btn-secondary mt-2">
+                        Добавить вариант ответа
+                    </button>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">Создать опрос</button>
+                        <a href="{% url 'polls:index' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>Подсказка:</h5>
+                <ul>
+                    <li>Минимальное количество вариантов ответа: 2</li>
+                    <li>Максимальное количество вариантов ответа: 10</li>
+                    <li>Пустые варианты ответов будут игнорироваться</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/polls/js/dynamic_form.js"></script>
+{% endblock %}

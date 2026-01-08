@@ -1,0 +1,69 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Главная - Система опросов{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Последние опросы</h1>
+        
+        {% if latest_question_list %}
+            <div class="list-group">
+                {% for question in latest_question_list %}
+                    <div class="card poll-card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ question.question_text }}</h5>
+                            <p class="card-text text-muted">
+                                Опубликовано: {{ question.pub_date|date:"d.m.Y H:i" }}
+                                {% if question.author %}
+                                    | Автор: {{ question.author.username }}
+                                {% endif %}
+                            </p>
+                            <div class="btn-group">
+                                <a href="{% url 'polls:detail' question.id %}" class="btn btn-primary">
+                                    Голосовать
+                                </a>
+                                <a href="{% url 'polls:results' question.id %}" class="btn btn-outline-secondary">
+                                    Результаты
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                Пока нет доступных опросов.
+                {% if user.is_authenticated %}
+                    <a href="{% url 'polls:create_poll' %}" class="alert-link">Создайте первый опрос!</a>
+                {% else %}
+                    <a href="{% url 'polls:login' %}" class="alert-link">Войдите</a>, чтобы создать опрос.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Информация</h5>
+                <p class="card-text">
+                    Система для создания и проведения опросов.
+                    {% if not user.is_authenticated %}
+                        <br><br>
+                        <strong>Для создания опросов необходимо авторизоваться.</strong>
+                    {% endif %}
+                </p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'polls:create_poll' %}" class="btn btn-success btn-block">
+                        Создать новый опрос
+                    </a>
+                {% else %}
+                    <a href="{% url 'polls:login' %}" class="btn btn-primary">Войти</a>
+                    <a href="{% url 'polls:register' %}" class="btn btn-outline-primary">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

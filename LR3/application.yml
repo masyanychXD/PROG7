@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: task-manager
+  
+  profiles:
+    active: dev
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+logging:
+  level:
+    com.example.taskmanager: DEBUG
+    org.springframework.security: DEBUG

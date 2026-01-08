@@ -1,0 +1,19 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/taskdb
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: yourpassword
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  
+  security:
+    user:
+      name: ${APP_USER:admin}
+      password: ${APP_PASSWORD:securepassword123}
